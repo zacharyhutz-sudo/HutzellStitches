@@ -13,6 +13,7 @@ const esc=s=>String(s??'').replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'
 const rawFiles=(await readdir('content')).filter(f=>f.endsWith('.json'));
 const items=(await Promise.all(rawFiles.map(async f=>validate(JSON.parse(await readFile('content/'+f,'utf8')))))).filter(i=>i.status==='Published').sort((a,b)=>a.rank-b.rank||a.title.localeCompare(b.title));
 const excludedArt = new Set([
+  'studio-spool.webp', 'sewing-engraving-360.webp', 'sewing-engraving-760.webp',
   'pumpkin.webp', 'bow.webp'
 ]);
 await cp('public', out, {
@@ -55,7 +56,7 @@ await writeFile(out+'/release.json',JSON.stringify({commits}));
 function button(label,href,secondary=false){return '<a class="btn '+(secondary?'outline':'')+'" href="'+esc(href)+'">'+esc(label)+'</a>';}
 function intro(k,title,desc){return '<div class="intro"><p class="eyebrow">'+k+'</p><h1>'+title+'</h1><p>'+desc+'</p></div>';}
 const brand = root => `<span class="brand">
-  <img class="spool" src="${root}art/studio-spool.webp" width="66" height="45" alt="">
+  <img class="spool" src="${root}art/spool-and-needle.webp" width="66" height="45" alt="">
   <span class="brand-name"><img class="signature" src="${root}art/studio-wordmark.webp" width="195" height="54" alt="Hutzell Stitches"><small>Embroidery</small></span>
 </span>`;
 async function page(file,active,title,desc,render,photo=hero){
@@ -115,7 +116,6 @@ await page('index.html','Home','Personalized embroidery in Monroe, Georgia','Per
       <p>Personalized apparel and keepsakes from Rachel’s home studio.</p>
       <div class="actions">${button('Apparel & Gifts',collection)}<a class="textlink" href="${contact}">Custom orders</a></div>
     </div>
-    <img class="hoop" width="760" height="760" fetchpriority="high" src="art/sewing-engraving-760.webp" srcset="art/sewing-engraving-360.webp 360w, art/sewing-engraving-760.webp 760w" sizes="(max-width:700px) 60vw, (max-width:1250px) 34vw, 425px" alt="">
   </div>
 </section>
 ${featured.length ? `<section class="wrap block feature count-${featured.length}">
