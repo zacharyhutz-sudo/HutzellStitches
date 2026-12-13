@@ -97,30 +97,13 @@ if(form){
 
 const timeline = document.querySelector('[data-timeline]');
 if (timeline) {
-  const compact = matchMedia('(max-width: 760px), (pointer: coarse)');
-  const toggle = document.getElementById('feed-toggle');
-  const close = document.getElementById('feed-close');
-  let expanded = false;
+  timeline.hidden = false;
   let resizeTimer;
-  let lastViewportWidth = window.innerWidth;
 
   function renderFeed() {
-
-    const visible = expanded;
-    toggle.hidden = false;
-    toggle.setAttribute('aria-expanded', String(expanded));
-    toggle.textContent = expanded ? 'Hide recent posts' : 'Show recent posts';
-    close.hidden = !expanded;
-    timeline.hidden = !visible;
-    if (!visible) {
-      timeline.replaceChildren();
-      return;
-    }
-
-    const width = Math.min(500, Math.floor(timeline.clientWidth));
-    if (width < 180) return;
-    // Ignore transient browser chrome height changes during a swipe.
-    const height = compact.matches ? Math.min(440, Math.floor(window.innerHeight * .60)) : 540;
+    const width = Math.min(500, timeline.clientWidth);
+    const height = timeline.clientHeight;
+    if (width < 180 || !height) return;
     const frame = timeline.querySelector('iframe');
     if (frame && frame.width === String(width) && frame.height === String(height)) return;
     const url = new URL(timeline.dataset.timeline);
@@ -128,7 +111,7 @@ if (timeline) {
     url.searchParams.set('height', String(height));
     const nextFrame = document.createElement('iframe');
     nextFrame.title = 'Recent Facebook posts from Hutzell Stitches Embroidery';
-    nextFrame.loading = 'eager';
+    nextFrame.loading = 'lazy';
     nextFrame.referrerPolicy = 'strict-origin-when-cross-origin';
     nextFrame.width = String(width);
     nextFrame.height = String(height);
@@ -136,34 +119,15 @@ if (timeline) {
     timeline.replaceChildren(nextFrame);
   }
 
-  toggle.addEventListener('click', () => {
-    expanded = !expanded;
-    renderFeed();
-  });
-  close.addEventListener('click', () => {
-    expanded = false;
-    renderFeed();
-    toggle.focus();
-  });
-  compact.addEventListener('change', renderFeed);
+  // Refit only when the space available for the embed changes.
   function scheduleFit() {
     clearTimeout(resizeTimer);
-    resizeTimer = setTimeout(renderFeed, 120);
+    resizeTimer = setTimeout(renderFeed, 150);
   }
-  // The panel can change width even while the viewport stays the same.
   if ('ResizeObserver' in window) {
-    let lastPanelWidth = 0;
-    new ResizeObserver(([entry]) => {
-      if (lastPanelWidth === entry.contentRect.width) return;
-      lastPanelWidth = entry.contentRect.width;
-      scheduleFit();
-    }).observe(timeline.parentElement);
+    new ResizeObserver(scheduleFit).observe(timeline);
+  } else {
+    window.addEventListener('resize', scheduleFit);
   }
-  window.addEventListener('resize', () => {
-    if (window.innerWidth !== lastViewportWidth) {
-      lastViewportWidth = window.innerWidth;
-      scheduleFit();
-    }
-  });
   renderFeed();
 }

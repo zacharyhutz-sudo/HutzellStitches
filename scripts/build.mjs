@@ -137,17 +137,14 @@ ${featured.length ? `<section class="wrap block feature count-${featured.length}
     </div>
   </div>
 </section>
-<section class="wrap feed-panel">
+<section class="wrap feed-panel" aria-labelledby="studio-heading">
   <div class="feed-copy">
-    <p class="eyebrow">Recent posts</p>
-    <h2>From the <em>studio</em></h2>
-  </div>
-  <div class="feed-actions">
-    <button class="btn outline" id="feed-toggle" type="button" aria-expanded="false" aria-controls="studio-feed" hidden>Show recent posts</button>
-    <a class="textlink" href="${facebookPage}">Open on Facebook</a>
+    <p class="eyebrow">Latest on Facebook</p>
+    <h2 id="studio-heading">From the <em>studio</em></h2>
+    <p>See what I’ve been stitching lately, from personalized gifts to seasonal designs.</p>
+    <a class="textlink" href="${facebookPage}">Visit Hutzell Stitches on Facebook</a>
   </div>
   <div class="timeline" id="studio-feed" data-timeline="${esc(timeline.href)}" hidden></div>
-  <button class="textlink feed-close" id="feed-close" type="button" hidden>Close posts</button>
 </section>
 ${invitation(r)}`);
 await page('about/index.html','About Us','About the studio','Meet Rachel and her Monroe, Georgia embroidery studio.',r=>`
