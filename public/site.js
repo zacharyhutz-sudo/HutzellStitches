@@ -35,12 +35,31 @@ if(product)product.addEventListener('submit',ev=>{
   location.assign(target.href);
 });
 refreshAvailability();if(document.querySelector('[data-close]'))setInterval(refreshAvailability,30000);
+// Preview only unambiguous colour names and hexadecimal values. Keep the
+// catalog label as the authoritative choice for thread blends and codes.
+const color = product?.elements.namedItem('color');
+if (color) {
+  const label = color.closest('label');
+  function paintThread() {
+    const value = color.value.trim().toLowerCase();
+    const known = /^(?:#[a-f0-9]{3}|#[a-f0-9]{6}|[a-z]+)$/.test(value) &&
+      !/^(?:inherit|unset|initial|revert|transparent|currentcolor)$/.test(value) &&
+      CSS.supports('color', value);
+    label.classList.toggle('color-field',known);
+    label.style.setProperty('--swatch', known ? value : 'transparent');
+  }
+  color.addEventListener('change',paintThread);
+  paintThread();
+}
 const thumbnails = document.querySelectorAll('[data-photo]');
 for (const thumb of thumbnails) {
   thumb.onclick = () => {
     const photo = document.querySelector('#main-photo');
     photo.src = thumb.dataset.photo;
     photo.alt = thumb.dataset.alt;
+    if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      photo.animate([{opacity:.4},{opacity:1}], {duration:240,easing:'ease-out'});
+    }
     document.querySelector('#full-photo').href = photo.src;
     document.querySelector('#full-photo-link').href = photo.src;
     document.querySelector('#media-kind').textContent = thumb.dataset.illustration === 'true' ? 'Design illustration · ' : '';
@@ -72,6 +91,7 @@ if(form){
     try{const res=await fetch(form.dataset.endpoint,{method:'POST',body:new FormData(form),headers:{Accept:'application/json'}});
       if(!res.ok)throw Error();status.textContent='Your inquiry was sent. Thank you for sharing your idea!';send.textContent='Inquiry sent';
     }catch{status.textContent='Your inquiry could not be sent. Your entries are still here so you can try again.';send.disabled=false;}
+    status.scrollIntoView({block:'nearest'});
   };
 }
 
@@ -85,12 +105,12 @@ if (timeline) {
   let lastViewportWidth = window.innerWidth;
 
   function renderFeed() {
-    if (!compact.matches) expanded = false;
-    const visible = !compact.matches || expanded;
-    toggle.hidden = !compact.matches;
-    toggle.setAttribute('aria-expanded', String(expanded && compact.matches));
+
+    const visible = expanded;
+    toggle.hidden = false;
+    toggle.setAttribute('aria-expanded', String(expanded));
     toggle.textContent = expanded ? 'Hide recent posts' : 'Show recent posts';
-    close.hidden = !compact.matches || !expanded;
+    close.hidden = !expanded;
     timeline.hidden = !visible;
     if (!visible) {
       timeline.replaceChildren();
@@ -100,7 +120,7 @@ if (timeline) {
     const width = Math.min(500, Math.floor(timeline.clientWidth));
     if (width < 180) return;
     // Ignore transient browser chrome height changes during a swipe.
-    const height = compact.matches ? Math.min(440, Math.floor(window.innerHeight * .60)) : 1160;
+    const height = compact.matches ? Math.min(440, Math.floor(window.innerHeight * .60)) : 540;
     const frame = timeline.querySelector('iframe');
     if (frame && frame.width === String(width) && frame.height === String(height)) return;
     const url = new URL(timeline.dataset.timeline);
@@ -108,7 +128,7 @@ if (timeline) {
     url.searchParams.set('height', String(height));
     const nextFrame = document.createElement('iframe');
     nextFrame.title = 'Recent Facebook posts from Hutzell Stitches Embroidery';
-    nextFrame.loading = compact.matches ? 'eager' : 'lazy';
+    nextFrame.loading = 'eager';
     nextFrame.referrerPolicy = 'strict-origin-when-cross-origin';
     nextFrame.width = String(width);
     nextFrame.height = String(height);
