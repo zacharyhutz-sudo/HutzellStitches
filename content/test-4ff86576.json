@@ -12,12 +12,16 @@
   "styles": [],
   "colors": [
     "Red",
-    "Green"
+    "Green",
+    "black"
   ],
   "sizes": [
     "A",
     "M"
   ],
+  "fabrics": [],
+  "fonts": [],
+  "monograms": [],
   "prompt": "Name or initials",
   "photos": [
     {
