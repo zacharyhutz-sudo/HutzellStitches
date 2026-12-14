@@ -12,7 +12,8 @@ export function validate(item){
   if(typeof item.featured!=='boolean'||!Number.isInteger(item.rank)||item.rank<0||item.rank>999) fail('Check the display order.');
   if(item.closeAt && (!/^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d\.\d{3}Z$/.test(item.closeAt)||!Number.isFinite(Date.parse(item.closeAt)))) fail('Check the preorder date.');
   if(item.availability==='Preorder'&&item.status==='Published'&&!item.closeAt) fail('Choose a closing time for the preorder.');
-  for(const key of ['styles','colors','sizes']){
+  item = {fabrics:[],fonts:[],monograms:[],...item};
+  for(const key of ['styles','colors','sizes','fabrics','fonts','monograms']){
     if(!Array.isArray(item[key])||item[key].length>30||!item[key].every(s=>typeof s==='string'&&s.length>0&&s.length<=100)) fail('Check '+key+'.');
   }
   if(!Array.isArray(item.photos)||item.photos.length>3||(item.status==='Published'&&!item.photos.length)) fail('Choose at least one image to publish, up to three.');
@@ -26,5 +27,5 @@ export function validate(item){
       if(photo.src.startsWith('data:image/webp')?!webp:!jpeg) fail('Invalid image data.');
     }
   }
-  return Object.fromEntries(['id','title','category','status','availability','featured','rank','price','closeAt','description','styles','colors','sizes','prompt','photos'].map(k=>[k,item[k]]));
+  return Object.fromEntries(['id','title','category','status','availability','featured','rank','price','closeAt','description','styles','colors','sizes','fabrics','fonts','monograms','prompt','photos'].map(k=>[k,item[k]]));
 }

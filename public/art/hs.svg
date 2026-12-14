@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 116">
+ <title>Hutzell Stitches</title>
+ <g stroke="#743f4a" fill="none" stroke-linecap="round">
+  <ellipse cx="50" cy="58" rx="47" ry="55" fill="#f5dcd8" stroke-width="2"/>
+  <ellipse cx="50" cy="58" rx="42" ry="50" stroke-width="1.4" stroke-dasharray="2 4"/>
+  <path d="M21 44C18 25 43 19 38 37L26 77M56 27 44 76M20 61Q30 49 60 50" stroke-width="4.3"/>
+  <path d="M72 53C92 31 53 35 57 52C59 60 76 65 73 77C68 94 38 89 43 77C46 69 55 74 52 79" stroke="#f5dcd8" stroke-width="9"/>
+  <path d="M72 53C92 31 53 35 57 52C59 60 76 65 73 77C68 94 38 89 43 77C46 69 55 74 52 79" stroke-width="4.4"/>
+  <path d="M34 92Q50 103 66 92M40 96q-5-7-10-5 2 6 10 5m20 0q5-7 10-5-2 6-10 5" fill="#743f4a"/>
+ </g>
+</svg>

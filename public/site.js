@@ -35,26 +35,34 @@ if(product)product.addEventListener('submit',ev=>{
   location.assign(target.href);
 });
 refreshAvailability();if(document.querySelector('[data-close]'))setInterval(refreshAvailability,30000);
-// Preview only unambiguous colour names and hexadecimal values. Keep the
-// catalog label as the authoritative choice for thread blends and codes.
-const color = product?.elements.namedItem('color');
-if (color) {
-  const label = color.closest('label');
-  function paintThread() {
-    const value = color.value.trim().toLowerCase();
-    const known = /^(?:#[a-f0-9]{3}|#[a-f0-9]{6}|[a-z]+)$/.test(value) &&
+// Color names remain authoritative when a thread code has no CSS match.
+for (const input of document.querySelectorAll('[data-choice="color"] input,[data-choice="fabric"] input')) {
+  const value = input.value.trim().toLowerCase();
+  if (/^(?:#[a-f0-9]{3}|#[a-f0-9]{6}|[a-z]+)$/.test(value) &&
       !/^(?:inherit|unset|initial|revert|transparent|currentcolor)$/.test(value) &&
-      CSS.supports('color', value);
-    label.classList.toggle('color-field',known);
-    label.style.setProperty('--swatch', known ? value : 'transparent');
+      CSS.supports('color',value)) {
+    const sample = input.nextElementSibling;
+    sample.classList.add('swatch');
+    sample.style.setProperty('--sample',value);
   }
-  color.addEventListener('change',paintThread);
-  paintThread();
+}
+const lettering = product?.elements.namedItem('personalization');
+if (lettering) {
+  const proof = product.querySelector('.proof');
+  function updateProof() {
+    proof.hidden = !lettering.value.trim();
+    proof.querySelector('bdi').textContent = lettering.value;
+  }
+  lettering.addEventListener('input',updateProof);
+  updateProof();
 }
 const thumbnails = document.querySelectorAll('[data-photo]');
 for (const thumb of thumbnails) {
   thumb.onclick = () => {
     const photo = document.querySelector('#main-photo');
+    const gallery = photo.closest('.gallery');
+    gallery.classList.add('loading');
+    photo.onload = photo.onerror = () => gallery.classList.remove('loading');
     photo.src = thumb.dataset.photo;
     photo.alt = thumb.dataset.alt;
     if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
@@ -69,7 +77,7 @@ for (const thumb of thumbnails) {
 const form=document.querySelector('#inquiry');
 if(form){
   const selected=document.querySelector('#selection');
-  const details={design:'Design',style:'Garment style',color:'Design color',size:'Size',personalization:'Personalization'};
+  const details={design:'Design',style:'Garment style',color:'Design color',fabric:'Garment color',font:'Embroidery font',monogram:'Monogram style',size:'Size',personalization:'Personalization'};
   for(const [key,label] of Object.entries(details)){
     const value=params.get(key);if(!value)continue;
     const line=document.createElement('p');line.textContent=label+' · '+value.slice(0,200);selected.append(line);

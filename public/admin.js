@@ -42,14 +42,18 @@
   function capture(){
     const f=$('#design-form'),d=new FormData(f);
     for(const k of ['title','description','category','status','availability','price','prompt'])current[k]=String(d.get(k)||'').trim();
-    for(const k of ['styles','colors','sizes'])current[k]=String(d.get(k)||'').split(',').map(v=>v.trim()).filter(Boolean);
+    for(const k of ['styles','colors','sizes','fabrics','fonts','monograms'])current[k]=String(d.get(k)||'').split(',').map(v=>v.trim()).filter(Boolean);
     current.rank=Number(d.get('rank'));current.featured=d.has('featured');current.closeAt=d.get('closeAt')?new Date(d.get('closeAt')).toISOString():'';
   }
   function showEditor(){
     watch++;
     view('edit');editor.innerHTML='<form id="design-form" class="stack"><h2>'+(current.id?'Edit design':'New design')+'</h2>'+
       input('Design name','title',current.title,'text','required maxlength="100"')+'<label>Description<textarea name="description" rows="3" maxlength="2400">'+escape(current.description)+'</textarea></label><div class="pair">'+select('Category','category',['Apparel','Gifts'])+select('Publication status','status',['Draft','Published','Archived'])+'</div><div class="pair">'+select('Availability','availability',['Made to order','Preorder','Design idea','Unavailable'])+input('Preorder closes (your local time)','closeAt',localDate(current.closeAt),'datetime-local')+'</div><div class="pair">'+input('Price text (optional)','price',current.price,'text','placeholder="e.g. From $25" maxlength="70"')+input('Display order','rank',current.rank,'number','min="0" max="999" required')+'</div><label class="check"><input type="checkbox" name="featured" '+(current.featured?'checked':'')+'>Feature on Home</label>'+
-      input('Garment styles (comma-separated)','styles',current.styles.join(', '))+input('Colors (comma-separated)','colors',current.colors.join(', '))+input('Sizes (comma-separated)','sizes',current.sizes.join(', '))+input('Personalization prompt','prompt',current.prompt,'text','maxlength="160"')+
+      input('Garment styles (comma-separated)','styles',current.styles.join(', '))+input('Design colors (comma-separated)','colors',current.colors.join(', '))+input('Sizes (comma-separated)','sizes',current.sizes.join(', '))+input('Garment colors (comma-separated)','fabrics',(current.fabrics||[]).join(', '))+
+      input('Embroidery fonts (comma-separated)','fonts',(current.fonts||[]).join(', '))+
+      input('Monogram styles (comma-separated)','monograms',(current.monograms||[]).join(', '))+
+      '<p class="photo-note">Leave unused options blank. Add a photo of stitched samples with matching names to show your fonts or monograms.</p>'+
+      input('Personalization prompt','prompt',current.prompt,'text','maxlength="160"')+
       '<fieldset class="photo-panel"><legend>Design photos</legend><label class="picker">Choose photos<input type="file" id="upload" accept="image/*,.heic,.heif" multiple></label><p class="photo-note" id="photo-status" role="status">Choose up to three. The first photo is the cover.</p><div id="photos"></div></fieldset><p role="status" id="save-status"></p><div class="tools"><button class="btn" type="submit">Save changes</button><button class="btn outline" id="preview" type="button">Preview</button><button class="btn outline" id="cancel" type="button">Back to list</button></div><div id="preview-box" hidden></div>'+(sha?'<div class="tools"><button id="dup" type="button">Duplicate as draft</button><button id="del" class="danger" type="button">Delete item</button></div>':'')+'</form>';
     photoList();const form=$('#design-form'),upload=$('#upload');
     form.elements.status.onchange = () => {
