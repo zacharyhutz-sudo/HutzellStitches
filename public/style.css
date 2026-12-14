@@ -339,3 +339,5 @@ input[type=date] { appearance:none; }
   .invitation .wrap { border-radius:55px; }
   .contact-layout>div:first-child::after { height:58px; background-size:100px; margin-top:1.5rem; }
 }
+.sample-chart summary { color:var(--thread); cursor:pointer; font:600 .86rem/1.5 var(--ui); padding:.65rem 0; text-decoration:underline; text-underline-offset:.24em; }
+.sample-chart img { max-width:100%; margin:.6rem auto; }

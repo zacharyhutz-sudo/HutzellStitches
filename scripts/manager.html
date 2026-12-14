@@ -1,0 +1,16 @@
+<link rel="stylesheet" href="../manager.css">
+<section class="manager" aria-label="Studio Manager">
+  <div class="mast"><a href="../index.html"><img src="../art/spool.svg" width="40" alt="">Studio Manager</a><a href="../apparel-and-gifts/index.html" target="_blank" rel="noopener">Storefront ↗</a><button id="signout" hidden>Sign out</button></div>
+  <p id="admin-message" role="status">Opening your studio…</p>
+  <form id="login" hidden><h1>Welcome back</h1><label>Studio password<input type="password" name="password" autocomplete="current-password" required></label><button class="primary">Sign in</button></form>
+  <div id="dash" hidden>
+    <p id="security" hidden>Set a private admin password in Netlify. The preview password is publicly documented.</p>
+    <div class="bar"><h1>Products</h1><button id="library">Studio library</button><button class="primary" id="add">＋ Add product</button></div>
+    <div id="resume"></div>
+    <div class="bar"><input id="search" aria-label="Search products" type="search" placeholder="Search by product name"><button id="reorder">Reorder</button></div>
+    <div id="filters"></div><div id="rows"></div>
+  </div>
+  <div id="editor" hidden></div>
+  <dialog id="modal" aria-label="Product tools"></dialog>
+</section>
+<script defer src="../photo-upload.js"></script><script type="module" src="../admin.js"></script>

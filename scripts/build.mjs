@@ -1,3 +1,5 @@
+import {sortCatalog} from '../public/studio-data.js';
+import {productMarkup} from '../public/product.js';
 import {mkdir,rm,readdir,readFile,writeFile,cp} from 'node:fs/promises';
 import {execFileSync} from 'node:child_process';
 import path from 'node:path';
@@ -12,6 +14,8 @@ if(process.env.NETLIFY && (process.env.GIFT_PREVIEW_READY!=='yes'||process.env.C
 const esc=s=>String(s??'').replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
 const rawFiles=(await readdir('content')).filter(f=>f.endsWith('.json'));
 const items=(await Promise.all(rawFiles.map(async f=>validate(JSON.parse(await readFile('content/'+f,'utf8')))))).filter(i=>i.status==='Published').sort((a,b)=>a.rank-b.rank||a.title.localeCompare(b.title));
+const studio=JSON.parse(await readFile('studio.json','utf8'));
+sortCatalog(items,studio.order);
 const excludedArt = new Set([
   'hs.svg', 'spool-and-needle.webp',
   'studio-spool.webp', 'sewing-engraving-360.webp', 'sewing-engraving-760.webp',
@@ -28,6 +32,13 @@ await mkdir(out+'/photos',{recursive:true});
 for(const i of items)for(const [n,p] of i.photos.entries()){
   if(p.src.startsWith('data:')){const file='photos/'+i.id+'-'+n+(p.src.startsWith('data:image/jpeg')?'.jpg':'.webp');await writeFile(out+'/'+file,Buffer.from(p.src.split(',')[1],'base64'));p.src=file;}
   else{await cp('public/art/'+p.src,out+'/art/'+p.src);p.src='art/'+p.src;}
+}
+for(const key of ['fonts','monograms']){
+  const src=studio.samples?.[key];
+  if(!src || !items.some(item=>item[key].length))continue;
+  const name='photos/studio-'+key+'.jpg';
+  await writeFile(out+'/'+name,Buffer.from(src.split(',')[1],'base64'));
+  for(const item of items)if(item[key].length)(item.samples??={})[key]=name;
 }
 const hero = 'art/stitched-landscape-1920.webp';
 const portrait = 'art/rachel-family-960.webp';
@@ -189,17 +200,11 @@ await page(collection,'Apparel & Gifts','Apparel & gifts','Browse embroidery des
   <p id="empty" role="status" ${items.length?'hidden':''}>There are no designs in this category yet. <a href="${r+contact}">Ask about a custom piece</a></p>
 </section>
 ${invitation(r)}`);
-function select(label,name,values){
-  if (values.length && (values.length<=8 || ['color','fabric'].includes(name))) {
-    return `<fieldset class="choices" data-choice="${name}"><legend>${label}</legend>
-      ${values.map(value=>`<label><input type="radio" required name="${name}" value="${esc(value)}"><span>${esc(value)}</span></label>`).join('')}
-    </fieldset>`;
-  }
-return values.length?'<label>'+label+'<select name="'+name+'" required><option value="">Choose an option</option>'+values.map(v=>'<option>'+esc(v)+'</option>').join('')+'</select></label>':'';}
 for(const i of items)await page('designs/'+i.id+'/index.html','Apparel & Gifts',i.title,i.description,r=>`
-<div class="wrap block design-sheet"><a class="textlink back" href="${r}apparel-and-gifts/index.html">Back to Apparel & Gifts</a><div class="detail"><div class="gallery"><a class="full-photo" id="full-photo" href="${r+i.photos[0].src}" aria-label="Open full-size image"><img class="product-main" id="main-photo" src="${r+i.photos[0].src}" alt="${esc(i.photos[0].alt)}"></a><p class="photo-caption"><span id="media-kind">${isIllustration(i.photos[0])?'Design illustration · ':''}</span><a id="full-photo-link" href="${r+i.photos[0].src}">View full size</a></p>${i.photos.length>1?'<div class="thumbs">'+i.photos.map((p,n)=>'<button type="button" aria-pressed="'+(n===0)+'" data-illustration="'+isIllustration(p)+'" aria-label="View '+esc(p.alt)+'" data-photo="'+r+p.src+'" data-alt="'+esc(p.alt)+'"><img src="'+r+p.src+'" alt=""></button>').join('')+'</div>':''}</div><div class="specs"><p class="eyebrow">${i.category}</p><h1>${esc(i.title)}</h1><p data-availability="${esc(i.availability)}" data-close="${esc(i.closeAt)}">${esc(i.availability)}</p>${i.description?'<p class="description">'+esc(i.description)+'</p>':''}${i.price?'<p><strong>'+esc(i.price)+'</strong></p>':''}${i.availability==='Preorder'&&i.closeAt?'<p>Preorder closes <time datetime="'+i.closeAt+'">'+esc(new Date(i.closeAt).toLocaleString('en-US',{timeZone:'America/New_York',timeZoneName:'short'}))+'</time></p>':''}<form class="stack product-form" action="${r}contact/index.html" data-state="${i.availability}" data-close="${esc(i.closeAt)}"><input type="hidden" name="design" value="${esc(i.title)}"><input type="hidden" name="id" value="${i.id}"><div class="option-fields">${select('Garment style','style',i.styles)}${select('Garment color','fabric',i.fabrics)}${select('Design color','color',i.colors)}${select('Embroidery font','font',i.fonts)}${select('Monogram style','monogram',i.monograms)}${select('Size','size',i.sizes)}${i.prompt?'<label>'+esc(i.prompt)+'<input name="personalization" maxlength="150" autocomplete="off"></label><div class="proof" hidden><small>Check the spelling</small><bdi></bdi></div>':''}</div><button class="btn" type="submit">Request this design</button></form></div></div></div>`,i.photos[0].src);
+<div class="wrap block design-sheet"><a class="textlink back" href="${r}apparel-and-gifts/index.html">Back to Apparel & Gifts</a>${productMarkup(i,r)}</div>`,i.photos[0].src);
 await page('contact/index.html','Contact Us','Custom orders & contact','Tell the studio about your custom embroidery idea.',r=>`<section class="wrap block contact-layout"><div>${needle}${intro('Contact us','Start a <em>custom</em> order','A name, a favorite color, or an occasion is a good place to start. Include any garment details and the date you have in mind.')}</div><div class="formcard"><form id="inquiry" class="stack" data-endpoint="${esc(formId?'https://formspree.io/f/'+formId:'')}"><h2>Your inquiry</h2><p id="form-status" role="status">${formId?'':'Custom order inquiries are currently closed.'}</p><div id="selection" hidden></div>${items.map(item => selectionPreview(item,r)).join('')}<label>Inquiry type<select name="type"><option>Custom order</option><option>General question</option></select></label><label>Your name<input name="name" autocomplete="name" maxlength="120" required></label><label>Email address<input name="email" type="email" autocomplete="email" required></label><div class="pair" id="order-fields"><label>Quantity<input type="number" name="quantity" min="1" step="1" value="1"></label><label>Needed by (optional)<input type="date" name="needed_by"></label></div><label>Message<textarea name="message" rows="4" required maxlength="4000"></textarea></label><div class="trap" aria-hidden="true"><input name="_gotcha" tabindex="-1" autocomplete="off" aria-label="Leave empty"></div><button type="button" id="send-inquiry" class="btn" ${formId?'':'disabled'}>${formId?'Send inquiry':'Submissions disabled'}</button></form></div></section>`);
-await page('admin/index.html','', 'Studio admin','Manage studio designs.',r=>`<section class="wrap block admin"><h1>Catalog editor</h1><p id="admin-message" role="status" aria-live="polite"></p><div id="login-box" class="formcard"><form id="login" class="stack"><label>Password<input name="password" type="password" autocomplete="current-password" required></label><button class="btn">Sign in</button></form></div><div id="dashboard" hidden><div class="tools"><button class="btn" id="add">Add item</button><button class="btn outline" id="signout">Sign out</button></div><label>Find a design<input id="search" type="search" placeholder="Search by name"></label><div id="rows"></div></div><div id="editor" class="formcard" hidden></div><script src="${r}photo-upload.js" defer></script><script src="${r}admin.js" defer></script></section>`);
+const manager=await readFile('scripts/manager.html','utf8');
+await page('admin/index.html','','Studio Manager','Manage studio designs.',()=>manager);
 await page('404.html','','Page not found','Return to Hutzell Stitches.',r=>`
   <section class="wrap block lost">
     ${icon('Custom')}<p class="eyebrow">404</p>

@@ -35,8 +35,28 @@ if(product)product.addEventListener('submit',ev=>{
   location.assign(target.href);
 });
 refreshAvailability();if(document.querySelector('[data-close]'))setInterval(refreshAvailability,30000);
+function mountProduct(root,product){
+  const pricing=JSON.parse(product.dataset.pricing||'null');
+  const cost=root.querySelector('[data-cost]');
+  if(pricing && cost) {
+    const initial=cost.textContent;
+    const amount=document.createElement('input');
+    amount.type='hidden'; amount.name='estimate'; product.append(amount);
+    const styles=Array.from(product.querySelectorAll('input[name=style],select[name=style] option:not([value=""])'));
+    function quote(){
+      const data=new FormData(product);
+      const selected=styles.findIndex(el=>el.value===data.get('style'));
+      const base=pricing.mode==='garment'?pricing.rates[selected]:pricing.base;
+      if(base==null){cost.textContent=initial;amount.value='';return;}
+      const fee=data.get('personalization')?.trim()?pricing.extra:0;
+      const total=(pricing.mode==='starting'?'From ':'')+'$'+((base+fee)/100).toFixed(2);
+      cost.textContent=total+(fee?' including personalization':pricing.extra?' · +$'+(pricing.extra/100).toFixed(2)+' for personalization':'');
+      amount.value=total;
+    }
+    product.addEventListener('input',quote);quote();
+  }
 // Color names remain authoritative when a thread code has no CSS match.
-for (const input of document.querySelectorAll('[data-choice="color"] input,[data-choice="fabric"] input')) {
+for (const input of root.querySelectorAll('[data-choice="color"] input,[data-choice="fabric"] input')) {
   const value = input.value.trim().toLowerCase();
   if (/^(?:#[a-f0-9]{3}|#[a-f0-9]{6}|[a-z]+)$/.test(value) &&
       !/^(?:inherit|unset|initial|revert|transparent|currentcolor)$/.test(value) &&
@@ -56,10 +76,10 @@ if (lettering) {
   lettering.addEventListener('input',updateProof);
   updateProof();
 }
-const thumbnails = document.querySelectorAll('[data-photo]');
+const thumbnails = root.querySelectorAll('[data-photo]');
 for (const thumb of thumbnails) {
   thumb.onclick = () => {
-    const photo = document.querySelector('#main-photo');
+    const photo = root.querySelector('#main-photo');
     const gallery = photo.closest('.gallery');
     gallery.classList.add('loading');
     photo.onload = photo.onerror = () => gallery.classList.remove('loading');
@@ -68,16 +88,18 @@ for (const thumb of thumbnails) {
     if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
       photo.animate([{opacity:.4},{opacity:1}], {duration:240,easing:'ease-out'});
     }
-    document.querySelector('#full-photo').href = photo.src;
-    document.querySelector('#full-photo-link').href = photo.src;
-    document.querySelector('#media-kind').textContent = thumb.dataset.illustration === 'true' ? 'Design illustration · ' : '';
+    root.querySelector('#full-photo').href = photo.src;
+    root.querySelector('#full-photo-link').href = photo.src;
+    root.querySelector('#media-kind').textContent = thumb.dataset.illustration === 'true' ? 'Design illustration · ' : '';
     for (const other of thumbnails) other.setAttribute('aria-pressed', String(other === thumb));
   };
 }
+} 
+if(product)mountProduct(document,product);
 const form=document.querySelector('#inquiry');
 if(form){
   const selected=document.querySelector('#selection');
-  const details={design:'Design',style:'Garment style',color:'Design color',fabric:'Garment color',font:'Embroidery font',monogram:'Monogram style',size:'Size',personalization:'Personalization'};
+  const details={design:'Design',style:'Garment style',color:'Design color',fabric:'Garment color',font:'Embroidery font',monogram:'Monogram style',size:'Size',personalization:'Personalization',estimate:'Estimated unit price'};
   for(const [key,label] of Object.entries(details)){
     const value=params.get(key);if(!value)continue;
     const line=document.createElement('p');line.textContent=label+' · '+value.slice(0,200);selected.append(line);

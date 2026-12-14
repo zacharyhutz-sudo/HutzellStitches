@@ -36,7 +36,14 @@ async function prepareStudioPhoto(file) {
       context.fillRect(0, 0, canvas.width, canvas.height);
       context.drawImage(image, 0, 0, canvas.width, canvas.height);
       for (const quality of [0.86, 0.72, 0.55]) {
-        const photo = canvas.toDataURL('image/jpeg', quality);
+        const blob = await new Promise(resolve => canvas.toBlob(resolve,'image/jpeg',quality));
+        if(!blob || blob.size>112000)continue;
+        const photo=await new Promise((resolve,reject)=>{
+          const reader=new FileReader();
+          reader.onload=()=>resolve(reader.result);
+          reader.onerror=reject;
+          reader.readAsDataURL(blob);
+        });
         if (photo.startsWith('data:image/jpeg;base64,') && photo.length <= 220000) return photo;
       }
     }

@@ -1,5 +1,5 @@
 import {env} from './auth.mjs';
-import {safeId,validate} from './model.mjs';
+import {safeId,validate,validateStudio} from './model.mjs';
 const branch=()=>process.env.CATALOG_BRANCH||'main';
 async function github(path,options={}){
   const repo=env('CATALOG_REPO');
@@ -33,7 +33,7 @@ export async function list(){
   for(let i=0;i<designs.length;i+=5){
     const rows=await Promise.all(designs.slice(i,i+5).map(async f=>{
       const {item}=await read(f.name.slice(0,-5));
-      return {id:item.id,title:item.title,status:item.status,category:item.category,featured:item.featured,rank:item.rank,hasPhoto:Boolean(item.photos.length)};
+      return {price:item.price,availability:item.availability,closeAt:item.closeAt,id:item.id,title:item.title,status:item.status,category:item.category,featured:item.featured,rank:item.rank,illustration:['bow.webp','pumpkin.webp'].includes(item.photos[0]?.src),hasPhoto:Boolean(item.photos.length)};
     }));
     items.push(...rows);
   }
@@ -43,6 +43,20 @@ export async function change({item,id,sha,remove}){
   if(!safeId(id)||(sha!=null&&!/^[0-9a-f]{40}$/.test(sha))||(remove&&!sha))throw Object.assign(new Error('Invalid save request.'),{status:400});
   const payload={branch:branch(),message:(remove?'Remove':'Save')+' design '+id};
   if(sha)payload.sha=sha;
-  if(!remove){const clean=validate(item);if(clean.id!==id)throw Object.assign(new Error('Design ID mismatch.'),{status:400});payload.content=Buffer.from(JSON.stringify(clean,null,2)+'\n').toString('base64');}
+  if(!remove){const clean=validate(item);if(clean.id!==id)throw Object.assign(new Error('Design ID mismatch.'),{status:400});const bytes=Buffer.from(JSON.stringify(clean));
+    if(bytes.length>970000)throw Object.assign(new Error('Photos are too large together. Remove one or choose a smaller copy.'),{status:413});
+    payload.content=bytes.toString('base64');}
   const r=await github(path(id),{method:remove?'DELETE':'PUT',body:JSON.stringify(payload)});return {commit:r.commit.sha,sha:r.content?.sha||null};
+}
+
+export async function readStudio(){
+  const f=await github('/contents/studio.json'+ref());
+  return {data:validateStudio(JSON.parse(Buffer.from(f.content,'base64').toString())),sha:f.sha};
+}
+export async function saveStudio({studio,sha}){
+  if(!/^[0-9a-f]{40}$/.test(sha))throw Object.assign(new Error('Reload the studio settings.'),{status:400});
+  const data=validateStudio(studio);
+  const payload={branch:branch(),sha,message:'Update studio library and display order',content:Buffer.from(JSON.stringify(data)).toString('base64')};
+  const result=await github('/contents/studio.json',{method:'PUT',body:JSON.stringify(payload)});
+  return {sha:result.content.sha,commit:result.commit.sha,data};
 }
