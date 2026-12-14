@@ -13,6 +13,7 @@ const esc=s=>String(s??'').replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'
 const rawFiles=(await readdir('content')).filter(f=>f.endsWith('.json'));
 const items=(await Promise.all(rawFiles.map(async f=>validate(JSON.parse(await readFile('content/'+f,'utf8')))))).filter(i=>i.status==='Published').sort((a,b)=>a.rank-b.rank||a.title.localeCompare(b.title));
 const excludedArt = new Set([
+  'hs.svg', 'spool-and-needle.webp',
   'studio-spool.webp', 'sewing-engraving-360.webp', 'sewing-engraving-760.webp',
   'pumpkin.webp', 'bow.webp'
 ]);
@@ -56,14 +57,14 @@ await writeFile(out+'/release.json',JSON.stringify({commits}));
 function button(label,href,secondary=false){return '<a class="btn '+(secondary?'outline':'')+'" href="'+esc(href)+'">'+esc(label)+'</a>';}
 function intro(k,title,desc){return '<div class="intro"><p class="eyebrow">'+k+'</p><h1>'+title+'</h1><p>'+desc+'</p></div>';}
 const brand = root => `<span class="brand">
-  <img class="spool" src="${root}art/spool-and-needle.webp" width="66" height="45" alt="">
+  <img class="spool" src="${root}art/spool.svg" width="56" height="56" alt="">
   <span class="brand-name"><img class="signature" src="${root}art/studio-wordmark.webp" width="195" height="54" alt="Hutzell Stitches"><small>Embroidery</small></span>
 </span>`;
 async function page(file,active,title,desc,render,photo='art/studio-share.jpg'){
  const r=file==='404.html'?'/':'../'.repeat(file.split('/').length-1);const url=(process.env.URL||'').replace(/\/$/,'');
  const section = file.startsWith('designs/') ? 'design' : file.split('/')[0].replace('index.html', 'home');
  const menu=pages.map(([n,f])=>'<a '+(active===n?'aria-current="page" ':'')+'href="'+r+f+'">'+esc(n)+'</a>').join('');
- const html='<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>'+esc(title)+' · Hutzell Stitches Embroidery</title><meta name="description" content="'+esc(desc)+'"><meta property="og:title" content="'+esc(title)+'"><meta property="og:description" content="'+esc(desc)+'"><meta property="og:image" content="'+esc(url?url+'/'+photo:r+photo)+'"><link rel="icon" href="'+r+'art/hs.svg"><link rel="stylesheet" href="'+r+'style.css"><script src="'+r+'site.js" defer></script></head><body class="page-'+section+'"><a href="#main" class="skip">Skip to content</a><header><div class="wrap header"><a class="brandlink" href="'+r+'index.html">'+brand(r)+'</a><nav aria-label="Main navigation">'+menu+'</nav></div></header><main id="main">'+render(r)+'</main><footer><div class="wrap foot"><a class="seal" href="'+r+'index.html"><img src="'+r+'art/hs.svg" width="68" height="79" alt="Hutzell Stitches home"></a><span>Monroe, Georgia</span><div><a href="'+facebookPage+'">Facebook</a><a href="https://www.instagram.com/hutzellstitches/">Instagram</a><a href="'+r+'admin/index.html">Admin</a></div></div></footer></body></html>';
+ const html='<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>'+esc(title)+' · Hutzell Stitches Embroidery</title><meta name="description" content="'+esc(desc)+'"><meta property="og:title" content="'+esc(title)+'"><meta property="og:description" content="'+esc(desc)+'"><meta property="og:image" content="'+esc(url?url+'/'+photo:r+photo)+'"><link rel="icon" href="'+r+'art/spool-favicon.svg"><link rel="stylesheet" href="'+r+'style.css"><script src="'+r+'site.js" defer></script></head><body class="page-'+section+'"><a href="#main" class="skip">Skip to content</a><header><div class="wrap header"><a class="brandlink" href="'+r+'index.html">'+brand(r)+'</a><nav aria-label="Main navigation">'+menu+'</nav></div></header><main id="main">'+render(r)+'</main><footer><div class="wrap foot"><a class="seal" href="'+r+'index.html"><img src="'+r+'art/spool-patch.svg" width="68" height="68" alt="Hutzell Stitches home"></a><span>Monroe, Georgia</span><div><a href="'+facebookPage+'">Facebook</a><a href="https://www.instagram.com/hutzellstitches/">Instagram</a><a href="'+r+'admin/index.html">Admin</a></div></div></footer></body></html>';
  await mkdir(path.dirname(out+'/'+file),{recursive:true});await writeFile(out+'/'+file,html);
 }
 const collection = 'apparel-and-gifts/index.html';
@@ -113,7 +114,7 @@ function portraitPhoto(root, lazy=false) {
 function invitation(root) {
   return `<section class="invitation">
     <div class="wrap">
-      <img class="crest" src="${root}art/hs.svg" alt="" width="57" height="66">
+      <img class="crest" src="${root}art/spool-patch.svg" alt="" width="76" height="76">
       <h2>Have a piece <em>in mind?</em></h2>
       <p>Tell me who it’s for and what you’d like stitched.</p>
       ${button('Start a custom order',root+contact)}

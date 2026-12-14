@@ -51,8 +51,8 @@ header { border-bottom:1px solid var(--linen); }
 .brand { gap:.6rem; }
 .brand-name { flex-direction:column; gap:.15rem; }
 .brand-name small { font:600 .58rem/1.3 var(--ui); text-transform:uppercase; letter-spacing:.4em; padding-left:.4em; }
-.signature { width:clamp(145px,14vw,184px); }
-.spool { width:clamp(53px,5.2vw,72px); }
+.signature { width:clamp(145px,14vw,184px); clip-path:inset(0 1% 0 0); }
+.spool { width:clamp(43px,4.4vw,58px); }
 nav,.foot div { display:flex; align-items:center; gap:clamp(1.25rem,3vw,3rem); }
 nav a,.foot a:not(.brandlink),.filters button { position:relative; display:inline-flex; align-items:center; min-height:44px; padding:0; font:550 .86rem/1.4 var(--ui); background:none; border:none; text-decoration:none; }
 nav a::after,.filters button::after { content:""; position:absolute; inset:auto 0 2px; height:2px; background:repeating-linear-gradient(90deg,var(--rose) 0 5px,transparent 5px 9px); clip-path:inset(0 100% 0 0); transition:clip-path .28s ease; }
@@ -304,7 +304,7 @@ input[type=date] { appearance:none; }
 .crest { margin:0 auto 1rem; }
 .invitation h2 { font-size:clamp(2rem,3.5vw,3.35rem); }
 .invitation p { margin:.8rem auto 1.3rem; }
-.seal img { width:63px; }
+.seal img { width:68px; }
 .foot div a+a::before { content:""; position:absolute; left:-.85rem; width:.4rem; height:.4rem; background:linear-gradient(45deg,transparent 42%,var(--rose) 43% 57%,transparent 58%),linear-gradient(-45deg,transparent 42%,var(--rose) 43% 57%,transparent 58%); }
 .swatchbook .intro { position:relative; isolation:isolate; padding:1.2rem 0; }
 .swatchbook .intro::after { content:""; position:absolute; inset:0; background:url(art/diamond-ticking.svg); opacity:.56; mask-image:linear-gradient(90deg,black,transparent 26% 74%,black); z-index:-1; }
